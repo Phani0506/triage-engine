@@ -376,6 +376,7 @@ def bp_endo005_failed_treatment_amber(rng: random.Random) -> Tuple[Dict[str, Any
         "age": rng.randint(23, 36),
         "period_pain_affects_daily_life": "yes",
         "failed_first_line_pain_treatment": "yes",
+        "prior_endometriosis_treatment_failed": "yes",
     })
     return inputs, []
 
@@ -432,8 +433,8 @@ def bp_fert005_ovulatory_dysfunction(rng: random.Random) -> Tuple[Dict[str, Any]
         "age": rng.randint(24, 34),
         "trying_to_conceive": "yes",
         "trying_duration_months": 3,
-        "typical_cycle_length_days": 48,
-        "periods_in_past_year": 7,
+        "cycle_length_days": 48,
+        "cycles_per_year": 7,
     })
     return inputs, []
 
@@ -489,8 +490,9 @@ def bp_irr005_uncomplicated_hmb(rng: random.Random) -> Tuple[Dict[str, Any], Lis
     inputs = _base_healthy_inputs()
     inputs.update({
         "age": rng.randint(23, 37),
-        "bleeding_soaks_pad_hourly": "yes",
-        "fatigue_or_breathlessness_with_bleeding": "no",
+        "self_reported_heavy_flow": "yes",
+        "bleeding_duration_days": 7,
+        "passing_large_clots": "no",
     })
     return inputs, []
 
@@ -506,8 +508,11 @@ def bp_irr009_hmb_anemia(rng: random.Random) -> Tuple[Dict[str, Any], List[str]]
     inputs = _base_healthy_inputs()
     inputs.update({
         "age": rng.randint(25, 39),
-        "bleeding_soaks_pad_hourly": "yes",
-        "fatigue_or_breathlessness_with_bleeding": "yes",
+        "self_reported_heavy_flow": "yes",
+        "bleeding_duration_days": 8,
+        "unusual_fatigue": "yes",
+        "noticeable_pallor": "yes",
+        "breathless_on_mild_exertion": "yes",
     })
     return inputs, []
 

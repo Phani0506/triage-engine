@@ -226,10 +226,12 @@ class TriageEngine:
             )
 
         # Step 3: Run Decision Pathways (PATH-AMEN-01, PATH-HMB-01)
+        pathway_missing_inputs: Set[str] = set()
         pathway_results = self.pathway_runner.run_applicable_pathways(context)
         for pw_res in pathway_results:
             if pw_res.status == TriageStatus.NEED_MORE_INFO:
                 missing_inputs_set.update(pw_res.missing_inputs)
+                pathway_missing_inputs.update(pw_res.missing_inputs)
 
             if pw_res.status == TriageStatus.CLINICAL_DECISION_REQUIRED:
                 if pw_res.pending_decision:
@@ -396,10 +398,32 @@ class TriageEngine:
         highest_level = effective_levels[highest_rule.id]
 
         # Safety Check: Strict Green Lockout across all 4 topics
-        # Green (SELF_CARE) can NEVER be issued if any required field or Red Flag is unknown
+        # Green (SELF_CARE) can NEVER be issued if any required field, active pathway,
+        # deferred gate (e.g. COCP washout), or Red Flag is unknown/unresolved.
         if highest_level == UrgencyLevel.SELF_CARE:
             green_blocked = False
             green_missing: Set[str] = set()
+
+            # Any unresolved missing input from a triggered pathway blocks Green
+            if pathway_missing_inputs:
+                green_blocked = True
+                green_missing.update(pathway_missing_inputs)
+
+            # Active COCP/hormonal masking or deferred pathways block premature Green reassurance
+            if deferred_pathways:
+                green_blocked = True
+                if not green_missing:
+                    green_missing.add("contraceptive_method_type")
+            if context.get("contraceptive_method_type") in ["cocp_combined_pill", "progestin_only_pill", "hormonal_iud", "implant", "injection"] or context.get("stopped_cocp_within_3_months") == "yes":
+                if context.get("cycle_length_days") not in [None, "unknown"] and float(context.get("cycle_length_days", 28)) > 35:
+                    green_blocked = True
+                    green_missing.add("contraceptive_method_type")
+
+            # Explicit 'unknown' on active androgen/virilization inputs blocks premature Green
+            for k in ["severe_or_persistent_acne", "scalp_hair_thinning", "rapid_virilization_signs"]:
+                if raw_patient_inputs.get(k) == "unknown":
+                    green_blocked = True
+                    green_missing.add(k)
 
             # Universal Red Flag safety check: all red flags must be conclusively ruled out
             red_flag_fields = [
@@ -435,10 +459,6 @@ class TriageEngine:
                         "scalp_hair_thinning",
                         "known_pcos",
                     ]
-                    for k in required:
-                        if context.get(k) in [None, "unknown"]:
-                            green_blocked = True
-                            green_missing.add(k)
                     for k in required:
                         if context.get(k) in [None, "unknown"]:
                             green_blocked = True

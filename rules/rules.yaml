@@ -164,8 +164,8 @@
   needs_physical_exam: true
   physical_exam_reason: Evaluation and parenteral IV antibiotics for severe acute
     PID with suspected abscess or sepsis.
-  reason: "Pelvic pain accompanied by severe systemic illness, high fever (> 38.5\xB0\
-    C), or persistent vomiting."
+  reason: Pelvic pain accompanied by severe systemic illness, high fever (> 38.5°C),
+    or persistent vomiting.
   advice: Please go to the nearest hospital emergency department immediately. Pelvic
     pain with high fever or severe illness can indicate a severe pelvic infection
     requiring hospital care.
@@ -177,7 +177,7 @@
     name: CDC STI Treatment Guidelines / RCOG GTG 32
     url: https://www.cdc.gov/std/treatment-guidelines/pid.htm
     section: CDC PID Hospitalization Criteria; RCOG GTG 32 Sec 5
-    number_checked: "Fever > 38.5\xB0C (> 101\xB0F) OR severe prostration OR vomiting"
+    number_checked: Fever > 38.5°C (> 101°F) OR severe prostration OR vomiting
     date: '2021'
     evidence_status: evidence_located
     approval_status: mapping_pending_doctor_approval
@@ -621,8 +621,8 @@
       value: false
   level: teleconsultation
   needs_physical_exam: false
-  reason: "Infrequent menstrual cycles (cycles 39\u201390 days apart or fewer than\
-    \ 8 periods per year) with pregnancy ruled out."
+  reason: Infrequent menstrual cycles (cycles 39–90 days apart or fewer than 8 periods
+    per year) with pregnancy ruled out.
   advice: Please schedule a teleconsultation with a doctor to evaluate cycle irregularity.
   doctor_may_suggest:
   - thyroid stimulating hormone (TSH)
@@ -757,8 +757,8 @@
         value: 18.5
   level: teleconsultation
   needs_physical_exam: false
-  reason: "Absent periods for > 90 days associated with significant weight loss, intensive\
-    \ exercise, or low BMI (< 18.5 kg/m\xB2)."
+  reason: Absent periods for > 90 days associated with significant weight loss, intensive
+    exercise, or low BMI (< 18.5 kg/m²).
   advice: Please consult a doctor via teleconsultation. Amenorrhea associated with
     weight loss or heavy training can be linked to low energy availability. A doctor
     can review your history and discuss next steps.
@@ -1148,6 +1148,11 @@
     date: '2017'
     evidence_status: evidence_located
     approval_status: mapping_pending_doctor_approval
+  safety_net:
+  - bleeding that soaks through a pad or tampon every hour for 2 hours in a row
+  - severe or sudden lower belly/pelvic pain that does not settle
+  - fainting, collapsing, or feeling very dizzy
+  - new heavy bleeding, fever, or worsening symptoms affecting daily life
 - id: ENDO-002
   domain: endometriosis
   name: Severe cyclical dysmenorrhea affecting daily life
@@ -1398,6 +1403,11 @@
     date: '2024'
     evidence_status: evidence_located
     approval_status: mapping_pending_doctor_approval
+  safety_net:
+  - bleeding that soaks through a pad or tampon every hour for 2 hours in a row
+  - severe or sudden lower belly/pelvic pain that does not settle
+  - fainting, collapsing, or feeling very dizzy
+  - new heavy bleeding, fever, or worsening symptoms affecting daily life
 - id: FERT-002
   domain: fertility
   name: Formal infertility threshold (age < 35, trying >= 12 months)
@@ -1980,3 +1990,8 @@
     date: '2023'
     evidence_status: evidence_located
     approval_status: mapping_pending_doctor_approval
+  safety_net:
+  - bleeding that soaks through a pad or tampon every hour for 2 hours in a row
+  - severe or sudden lower belly/pelvic pain that does not settle
+  - fainting, collapsing, or feeling very dizzy
+  - new heavy bleeding, fever, or worsening symptoms affecting daily life
