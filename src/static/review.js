@@ -7,7 +7,7 @@
 
   // --- STATE ---
   let authToken = '';
-  let batchId = 'batch1';
+  let batchId = 'batch_pcos';
   let doctorName = '';
   let batchCases = [];
   let completedCaseIds = new Set();
@@ -21,6 +21,7 @@
   const elDoctorName = document.getElementById('doctor-display-name');
   const btnChangeName = document.getElementById('btn-change-name');
   const elBatchDisplay = document.getElementById('batch-display');
+  const elBatchSelector = document.getElementById('batch-selector');
   const elProgressText = document.getElementById('progress-text');
   const elProgressPct = document.getElementById('progress-pct');
   const elProgressBarFill = document.getElementById('progress-bar-fill');
@@ -94,9 +95,11 @@
       sessionStorage.setItem('triage_token', authToken);
     }
 
-    batchId = (sessionStorage.getItem('triage_batch') || 'batch1').split(/[^a-zA-Z0-9_-]/)[0] || 'batch1';
+    const validBatches = new Set(['batch_rf', 'batch_irr', 'batch_pcos', 'batch_endo', 'batch_fert']);
+    const savedBatch = (sessionStorage.getItem('triage_batch') || 'batch_pcos').split(/[^a-zA-Z0-9_-]/)[0];
+    batchId = validBatches.has(savedBatch) ? savedBatch : 'batch_pcos';
     sessionStorage.setItem('triage_batch', batchId);
-    elBatchDisplay.textContent = 'All Topics (38 Cases)';
+    if (elBatchSelector) elBatchSelector.value = batchId;
   }
 
   function initDoctorIdentity() {
@@ -141,6 +144,14 @@
         }
       }
     });
+
+    if (elBatchSelector) {
+      elBatchSelector.addEventListener('change', () => {
+        batchId = elBatchSelector.value;
+        sessionStorage.setItem('triage_batch', batchId);
+        loadBatch();
+      });
+    }
 
     urgencyButtons.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -216,6 +227,15 @@
       elCompletionState.classList.add('hidden');
 
       const data = await apiFetch(`/api/batches/${batchId}/cases?doctor=${encodeURIComponent(doctorName)}`);
+      // Refresh 5-batch progress labels in background
+      if (elBatchSelector) {
+        apiFetch(`/api/batches?doctor=${encodeURIComponent(doctorName)}`).then(bData => {
+          (bData.batches || []).forEach(b => {
+            const opt = elBatchSelector.querySelector(`option[value="${b.batch_id}"]`);
+            if (opt) opt.textContent = `${b.label} (${b.completed_count}/${b.total_cases})`;
+          });
+        }).catch(() => {});
+      }
       batchCases = data.cases || [];
       completedCaseIds = new Set(data.completed_case_ids || []);
 

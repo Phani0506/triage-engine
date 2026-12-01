@@ -225,14 +225,28 @@ class CaseStore:
         finally:
             conn.close()
 
-    def get_doctor_completed_case_ids(self, doctor_name: str, batch_id: str) -> List[str]:
+    def get_doctor_completed_case_ids(self, doctor_name: str, batch_id: Optional[str] = None) -> List[str]:
         conn = self._get_connection()
         try:
             cur = conn.cursor()
-            cur.execute(
-                "SELECT DISTINCT case_id FROM doctor_reviews WHERE LOWER(TRIM(doctor_name)) = LOWER(TRIM(?)) AND batch_id = ?",
-                (doctor_name, batch_id),
-            )
+            # Match by case_id across all historical batches (e.g. Dr. Smitha's batch1 reviews
+            # count automatically toward batch_rf / batch_pcos / batch_irr without mutating batch1 rows)
+            if batch_id:
+                cur.execute(
+                    """
+                    SELECT DISTINCT r.case_id
+                    FROM doctor_reviews r
+                    JOIN synthetic_cases c ON r.case_id = c.case_id
+                    WHERE LOWER(TRIM(r.doctor_name)) = LOWER(TRIM(?))
+                      AND c.batch_id = ?
+                    """,
+                    (doctor_name, batch_id),
+                )
+            else:
+                cur.execute(
+                    "SELECT DISTINCT case_id FROM doctor_reviews WHERE LOWER(TRIM(doctor_name)) = LOWER(TRIM(?))",
+                    (doctor_name,),
+                )
             return [r[0] for r in cur.fetchall()]
         finally:
             conn.close()

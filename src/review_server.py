@@ -120,6 +120,29 @@ class ReviewRequestHandler(BaseHTTPRequestHandler):
                 "doctor_name": auth.doctor_name,
             })
 
+        # API: List all 5 doctor review batches with per-doctor progress
+        if path == "/api/batches":
+            doc_query = query.get("doctor", [None])[0]
+            target_doctor = doc_query or auth.doctor_name
+            batch_meta = [
+                ("batch_rf", "1. Red Flags"),
+                ("batch_irr", "2. Irregular Periods"),
+                ("batch_pcos", "3. PCOS"),
+                ("batch_endo", "4. Endometriosis"),
+                ("batch_fert", "5. Fertility"),
+            ]
+            out = []
+            for bid, label in batch_meta:
+                cases = self.case_store.load_cases_by_batch(bid)
+                done_ids = self.case_store.get_doctor_completed_case_ids(target_doctor, bid) if target_doctor else []
+                out.append({
+                    "batch_id": bid,
+                    "label": label,
+                    "total_cases": len(cases),
+                    "completed_count": len(done_ids),
+                })
+            return self._send_json({"batches": out})
+
         # API: List cases for a batch (Doctor or Admin)
         if path.startswith("/api/batches/") and "/cases" in path:
             batch_id = path.split("/")[3]
@@ -326,17 +349,29 @@ def run_review_server(
     case_store = CaseStore(db_path=db_path)
     triage_engine = TriageEngine()
 
-    # Auto-seed default batch cases if starting on fresh cloud database or expanding batch
-    existing_cases = case_store.load_cases_by_batch(batch_id)
+    # Auto-seed all 5 topic-specific doctor review batches (81 cases total)
     from .synthetic_generator import SyntheticPatientGenerator
     gen = SyntheticPatientGenerator(seed=42)
-    batch_cases = gen.generate_batch1_cases()
-    if len(existing_cases) < len(batch_cases):
+    five_batches = gen.generate_five_doctor_batches()
+    seeded_total = 0
+    for bid, b_cases in five_batches.items():
+        existing_cases = case_store.load_cases_by_batch(bid)
         existing_ids = {c.case_id for c in existing_cases}
-        for c in batch_cases:
+        for c in b_cases:
             if c.case_id not in existing_ids:
-                case_store.save_synthetic_case(c)
-        print(f"Seeded up to {len(batch_cases)} cases into {db_path}!")
+                # Re-assign batch_id for historical BATCH1-001..018 if previously seeded under batch1
+                if case_store.get_case(c.case_id):
+                    conn = case_store._get_connection()
+                    try:
+                        with conn:
+                            conn.execute("UPDATE synthetic_cases SET batch_id = ? WHERE case_id = ?", (bid, c.case_id))
+                    finally:
+                        conn.close()
+                else:
+                    case_store.save_synthetic_case(c)
+                seeded_total += 1
+    if seeded_total:
+        print(f"Seeded/organized {seeded_total} cases across 5 doctor batches in {db_path}!")
 
     # Auto-restore doctor reviews backup if database has zero reviews
     backup_reviews_path = Path(__file__).parent.parent / "data" / "exports" / "dr_smitha_reviews_backup.json"

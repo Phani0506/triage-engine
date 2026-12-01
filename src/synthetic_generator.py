@@ -672,6 +672,70 @@ class SyntheticPatientGenerator:
             cases.append(self.generate_case_from_blueprint(bp, case_id, "exam", batch_id="batch1"))
         return cases
 
+    def generate_five_doctor_batches(self) -> Dict[str, List[SyntheticCase]]:
+        """Generate all 5 topic-specific doctor review batches (16-17 cases each, 81 total).
+        Preserves historical BATCH1-001..018 case IDs mapped strictly by actual clinical topic:
+          - BATCH1-001..005 -> batch_rf (5 Red Flags)
+          - BATCH1-014      -> batch_irr (1 cross-topic IRR-008)
+          - BATCH1-006..013, 015..018 -> batch_pcos (12 PCOS)
+        """
+        bp_map = {bp.blueprint_id: bp for bp in ALL_BLUEPRINTS}
+
+        batch_specs = {
+            "batch_rf": [
+                ("BATCH1-001", "BP-RF-001"), ("BATCH1-002", "BP-RF-002"), ("BATCH1-003", "BP-RF-003"),
+                ("BATCH1-004", "BP-RF-007"), ("BATCH1-005", "BP-RF-008"),
+                ("RF-REV-006", "BP-RF-001"), ("RF-REV-007", "BP-RF-002"), ("RF-REV-008", "BP-RF-003"),
+                ("RF-REV-009", "BP-RF-007"), ("RF-REV-010", "BP-RF-008"),
+                ("RF-REV-011", "BP-RF-001"), ("RF-REV-012", "BP-RF-003"),
+                # 4 non-emergency acute lookalike distractors so doctors don't tap Red blindly
+                ("RF-REV-013", "BP-ENDO-002"), ("RF-REV-014", "BP-IRR-005"),
+                ("RF-REV-015", "BP-IRR-009"), ("RF-REV-016", "BP-PCOS-009"),
+            ],
+            "batch_irr": [
+                ("BATCH1-014", "BP-PCOS-PCB-CROSS"),
+                ("IRR-REV-002", "BP-IRR-004"), ("IRR-REV-003", "BP-IRR-005"), ("IRR-REV-004", "BP-IRR-008"),
+                ("IRR-REV-005", "BP-IRR-009"), ("IRR-REV-006", "BP-IRR-004"), ("IRR-REV-007", "BP-IRR-005"),
+                ("IRR-REV-008", "BP-IRR-008"), ("IRR-REV-009", "BP-IRR-009"), ("IRR-REV-010", "BP-IRR-004"),
+                ("IRR-REV-011", "BP-IRR-005"), ("IRR-REV-012", "BP-IRR-008"), ("IRR-REV-013", "BP-IRR-009"),
+                ("IRR-REV-014", "BP-PCOS-009"), ("IRR-REV-015", "BP-PCOS-GAP91"),
+                ("IRR-REV-016", "BP-PCOS-UNCERTAIN-PREG"), ("IRR-REV-017", "BP-RF-003"),
+            ],
+            "batch_pcos": [
+                ("BATCH1-006", "BP-PCOS-003"), ("BATCH1-007", "BP-PCOS-005"), ("BATCH1-008", "BP-PCOS-006"),
+                ("BATCH1-009", "BP-PCOS-009"), ("BATCH1-010", "BP-PCOS-004"), ("BATCH1-011", "BP-PCOS-GAP91"),
+                ("BATCH1-012", "BP-PCOS-GATE005"), ("BATCH1-013", "BP-PCOS-BMI-INDIAN"),
+                ("BATCH1-015", "BP-PCOS-UNCERTAIN-PREG"), ("BATCH1-016", "BP-PCOS-COCP-WASHOUT"),
+                ("BATCH1-017", "BP-PCOS-GREEN-LOCKOUT"), ("BATCH1-018", "BP-PCOS-UNKNOWN-VIRIL"),
+                ("PCOS-REV-013", "BP-PCOS-007"), ("PCOS-REV-014", "BP-PCOS-003"),
+                ("PCOS-REV-015", "BP-PCOS-005"), ("PCOS-REV-016", "BP-PCOS-004"),
+            ],
+            "batch_endo": [
+                ("ENDO-REV-001", "BP-ENDO-001"), ("ENDO-REV-002", "BP-ENDO-002"), ("ENDO-REV-003", "BP-ENDO-003"),
+                ("ENDO-REV-004", "BP-ENDO-004"), ("ENDO-REV-005", "BP-ENDO-005"), ("ENDO-REV-006", "BP-ENDO-006"),
+                ("ENDO-REV-007", "BP-ENDO-001"), ("ENDO-REV-008", "BP-ENDO-002"), ("ENDO-REV-009", "BP-ENDO-003"),
+                ("ENDO-REV-010", "BP-ENDO-004"), ("ENDO-REV-011", "BP-ENDO-005"), ("ENDO-REV-012", "BP-ENDO-006"),
+                ("ENDO-REV-013", "BP-ENDO-002"), ("ENDO-REV-014", "BP-ENDO-004"),
+                ("ENDO-REV-015", "BP-ENDO-006"), ("ENDO-REV-016", "BP-RF-007"),
+            ],
+            "batch_fert": [
+                ("FERT-REV-001", "BP-FERT-001"), ("FERT-REV-002", "BP-FERT-002"), ("FERT-REV-003", "BP-FERT-003"),
+                ("FERT-REV-004", "BP-FERT-004"), ("FERT-REV-005", "BP-FERT-005"), ("FERT-REV-006", "BP-FERT-006"),
+                ("FERT-REV-007", "BP-FERT-007"), ("FERT-REV-008", "BP-FERT-008"), ("FERT-REV-009", "BP-FERT-AGE35-PENDING"),
+                ("FERT-REV-010", "BP-FERT-001"), ("FERT-REV-011", "BP-FERT-002"), ("FERT-REV-012", "BP-FERT-003"),
+                ("FERT-REV-013", "BP-FERT-005"), ("FERT-REV-014", "BP-FERT-006"),
+                ("FERT-REV-015", "BP-FERT-007"), ("FERT-REV-016", "BP-ENDO-006"),
+            ],
+        }
+
+        result: Dict[str, List[SyntheticCase]] = {}
+        for bid, items in batch_specs.items():
+            cases: List[SyntheticCase] = []
+            for cid, bpid in items:
+                cases.append(self.generate_case_from_blueprint(bp_map[bpid], cid, "exam", batch_id=bid))
+            result[bid] = cases
+        return result
+
     def generate_collection(
         self,
         collection: str,

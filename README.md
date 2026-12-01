@@ -1,10 +1,32 @@
-# Women's Health Clinical Risk Triage Engine (v0.2 — Day 4 & Day 5 Complete)
+# Women's Health Clinical Risk Triage Engine (`v0.2` Frozen)
 
 A deterministic, offline, evidence-backed clinical risk triage engine for women's reproductive health (calibrated for women aged 18–40).
 
 > [!IMPORTANT]
-> **Codebase Isolation Guarantee:**
-> This triage engine lives inside `triage-engine/` as a standalone, self-contained Python module. It has zero coupling, zero imports, and zero dependencies on the legacy `server/triage/` codebase or active production routes. All evaluations are 100% deterministic, offline, and operate without an LLM or external AI API.
+> **Frozen Tag `v0.2` & Verification Summary:**
+> - **56 Clinical Rules** (`55 evidence_located`, `1 evidence_absent`: `ENDO-008` inactive by default under `DEC-07`; `56/56 mapping_pending_doctor_approval`), **72 Patient Inputs (`P1`–`P72`)**, **14 Derived Variables (`D1`–`D14`)**, **5 Decision Pathways**.
+> - **Automated Suite:** 119+ passing tests (unit, boundary, pairwise combinations, rule integrity, safety invariants, security, review lifecycle).
+> - **Practice Cases:** **40 / 40 (100%)** exact match prior to `v0.2` freeze.
+> - **Single Official Held-Out Exam Run (`docs/accuracy_report_v0.2.md`):** **30 / 30 (100%)** exact match, **5 / 5** Red Flags caught, **0** Green misses. Immutable golden outputs saved at `docs/exam_v0.2_golden_outputs.json`.
+> - **5 Topic-Specific Doctor Review Batches (81 unique cases):** `batch_rf` (16), `batch_irr` (17), `batch_pcos` (16), `batch_endo` (16), `batch_fert` (16) — live via one mobile link with Dr. Smitha's 17 historical reviews preserved.
+
+### Quick Commands (v0.2)
+```bash
+# Run full automated test suite
+python3 -m unittest discover -s tests
+
+# Regenerate rule & pathway coverage report (docs/coverage_report.md)
+python3 -m src.coverage_report
+
+# Run doctor review server locally (serves all 5 batches)
+python3 -m src.review_server --port 8080
+```
+
+### How to Apply a Doctor Correction Step-by-Step (Post-v0.2 Releases)
+1. Review disagreements via `python3 -m src.feedback_report` and inspect the fired `rule_id` and doctor rationale.
+2. Verify the clinical threshold against the cited guideline (NICE / WHO / FOGSI / ESHRE / ASRM) — never change a rule from a single disagreement without guideline verification.
+3. Update the rule in `rules/rules.yaml` (preserving `source.*` metadata) and add a dedicated regression test in `tests/`.
+4. Run `python3 -m unittest discover -s tests` and `python3 -m src.coverage_report`, then tag a new release (e.g. `v0.3`) without modifying the frozen `v0.2` tag.
 
 ---
 

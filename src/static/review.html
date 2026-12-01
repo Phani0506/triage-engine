@@ -37,7 +37,16 @@
       <span id="doctor-display-name">Loading...</span>
       <button id="btn-change-name" class="btn-text-small">Change</button>
     </div>
-    <div class="batch-badge" id="batch-display">All Topics (38 Cases)</div>
+    <div class="batch-badge-wrap">
+      <select id="batch-selector" class="batch-badge" aria-label="Select Review Batch">
+        <option value="batch_rf">1. Red Flags</option>
+        <option value="batch_irr">2. Irregular Periods</option>
+        <option value="batch_pcos" selected>3. PCOS</option>
+        <option value="batch_endo">4. Endometriosis</option>
+        <option value="batch_fert">5. Fertility</option>
+      </select>
+      <span id="batch-display" class="hidden"></span>
+    </div>
   </header>
 
   <div class="progress-container">
